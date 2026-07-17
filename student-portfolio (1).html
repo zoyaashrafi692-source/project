@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoya Ashraf — CS Student Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAFAF9;
+    --bg-raised: #FFFFFF;
+    --ink: #14161A;
+    --ink-soft: #5B5F68;
+    --ink-faint: #9497A0;
+    --accent: #33449B;
+    --accent-soft: #E6E9F7;
+    --line: #E2E1DC;
+    --max-w: 880px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--accent); color:#fff; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  .wrap{
+    max-width:var(--max-w);
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+
+  /* ---------- Nav ---------- */
+
+  header{
+    position:sticky;
+    top:0;
+    background:rgba(250,250,249,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    z-index:10;
+  }
+
+  nav{
+    max-width:var(--max-w);
+    margin:0 auto;
+    padding:18px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  nav .logo{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:15px;
+  }
+
+  nav .logo span{ color:var(--accent); }
+
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap:28px;
+  }
+
+  nav a{
+    font-size:14px;
+    color:var(--ink-soft);
+    transition:color 0.15s ease;
+  }
+
+  nav a:hover, nav a:focus-visible{ color:var(--ink); }
+
+  /* ---------- Hero / terminal ---------- */
+
+  .hero{
+    padding:88px 0 72px;
+  }
+
+  .hero h1{
+    font-size:clamp(32px, 5vw, 46px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    max-width:16ch;
+    margin-top:14px;
+  }
+
+  .hero .lede{
+    margin-top:20px;
+    max-width:52ch;
+    font-size:17px;
+    color:var(--ink-soft);
+  }
+
+  .terminal{
+    margin-top:44px;
+    background:#14161A;
+    color:#E7E8EA;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(20,22,26,0.06), 0 12px 32px rgba(20,22,26,0.10);
+  }
+
+  .terminal-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 14px;
+    background:#1D2026;
+    border-bottom:1px solid #2A2D34;
+  }
+
+  .terminal-bar .dot{
+    width:10px; height:10px; border-radius:50%;
+  }
+  .terminal-bar .dot:nth-child(1){ background:#E5605A; }
+  .terminal-bar .dot:nth-child(2){ background:#E5B85A; }
+  .terminal-bar .dot:nth-child(3){ background:#5AC17E; }
+
+  .terminal-bar .title{
+    margin-left:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:#8B8E96;
+  }
+
+  .terminal-body{
+    padding:22px 20px 26px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    line-height:1.9;
+  }
+
+  .terminal-body .prompt{ color:#5AC17E; }
+  .terminal-body .path{ color:#7AA2E8; }
+  .terminal-body .cmd{ color:#E7E8EA; }
+  .terminal-body .out{ color:#9497A0; }
+  .terminal-body .accentline{ color:#8FA6F2; }
+
+  .cursor{
+    display:inline-block;
+    width:8px; height:16px;
+    background:#E7E8EA;
+    vertical-align:middle;
+    animation:blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- Sections ---------- */
+
+  section{ padding:64px 0; border-top:1px solid var(--line); }
+
+  .section-head{ margin-bottom:36px; }
+  .section-head h2{
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin-top:8px;
+  }
+  .section-head p{
+    margin-top:10px;
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:52ch;
+  }
+
+  /* ---------- Education ---------- */
+
+  .edu-card{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:26px 26px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+
+  .edu-card h3{ font-size:17px; font-weight:600; }
+  .edu-card .field{ color:var(--ink-soft); font-size:14px; margin-top:4px; }
+  .edu-card .status{
+    align-self:flex-start;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:6px 10px;
+    border-radius:4px;
+    white-space:nowrap;
+  }
+
+  /* ---------- Skills ---------- */
+
+  .skill-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+
+  .skill-card{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 20px;
+  }
+
+  .skill-card .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+  }
+
+  .skill-card .lang{ font-weight:600; font-size:15px; }
+  .skill-card .lvl{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+
+  .bar{
+    height:5px;
+    background:var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .bar > span{
+    display:block;
+    height:100%;
+    background:var(--accent);
+    border-radius:3px;
+  }
+
+  /* ---------- Focus areas ---------- */
+
+  .focus-list{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+
+  .focus-item{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+    background:var(--bg-raised);
+  }
+
+  .focus-item .tag-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--accent);
+  }
+
+  .focus-item h3{
+    font-size:16px;
+    font-weight:600;
+    margin-top:8px;
+  }
+
+  .focus-item p{
+    margin-top:6px;
+    font-size:14px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Projects (empty state) ---------- */
+
+  .empty-state{
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:40px 28px;
+    text-align:left;
+    background:var(--bg-raised);
+  }
+
+  .empty-state .eyebrow{ color:var(--ink-faint); }
+
+  .empty-state h3{
+    font-size:17px;
+    font-weight:600;
+    margin-top:10px;
+  }
+
+  .empty-state p{
+    margin-top:8px;
+    color:var(--ink-soft);
+    font-size:14px;
+    max-width:50ch;
+  }
+
+  .empty-state .note{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:8px 12px;
+    border-radius:6px;
+  }
+
+  /* ---------- Contact ---------- */
+
+  .contact-box{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+
+  .contact-box h2{
+    font-size:26px;
+    font-weight:700;
+    max-width:16ch;
+  }
+
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    background:var(--accent);
+    color:#fff;
+    padding:12px 18px;
+    border-radius:6px;
+    transition:opacity 0.15s ease;
+    white-space:nowrap;
+  }
+
+  .btn:hover, .btn:focus-visible{ opacity:0.88; }
+
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+
+  .btn-row{ display:flex; gap:12px; flex-wrap:wrap; }
+
+  footer{
+    padding:28px 0 40px;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  @media (max-width:640px){
+    nav ul{ gap:16px; }
+    nav ul li:nth-child(3){ display:none; }
+    .skill-grid, .focus-list{ grid-template-columns:1fr; }
+    .contact-box{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#top" class="logo">ZA<span>_</span></a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#focus">Focus</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <section class="hero" style="border-top:none;">
+      <p class="eyebrow">B.Tech · Computer Science &amp; Engineering</p>
+      <h1>Hi, I'm Zoya Ashraf — learning how systems actually work.</h1>
+      <p class="lede">4th-semester CS student focused on operating systems and virtual machines, building strong fundamentals in C, C++, Java, and Python through coursework and lab work.</p>
+
+      <div class="terminal" role="img" aria-label="Terminal window showing a short introduction">
+        <div class="terminal-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title">~/zoya-ashraf/intro</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="prompt">➜</span> <span class="path">~</span> <span class="cmd">whoami</span></div>
+          <div class="out">Zoya Ashraf — B.Tech CSE, 4th semester</div>
+          <div style="margin-top:8px;"><span class="prompt">➜</span> <span class="path">~</span> <span class="cmd">cat focus.txt</span></div>
+          <div class="out accentline">Operating Systems · Virtual Machines · Lab Practicals</div>
+          <div style="margin-top:8px;"><span class="prompt">➜</span> <span class="path">~</span> <span class="cmd">./status<span class="cursor"></span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-head">
+        <p class="eyebrow">01 — About</p>
+        <h2>Where I'm at right now.</h2>
+      </div>
+      <div class="edu-card">
+        <div>
+          <h3>B.Tech, Computer Science &amp; Engineering</h3>
+          <p class="field">[University / College Name] — 4th Semester</p>
+        </div>
+        <span class="status">In progress</span>
+      </div>
+      <p style="margin-top:20px; color:var(--ink-soft); font-size:15px; max-width:56ch;">
+        Alongside coursework, I'm actively working on communication skills and refining my CV — this site is part of that effort, and my first real project outside the classroom.
+      </p>
+    </section>
+
+    <section id="skills">
+      <div class="section-head">
+        <p class="eyebrow">02 — Skills</p>
+        <h2>Core languages.</h2>
+        <p>A strong foundation built through coursework, lab assignments, and independent practice.</p>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-card">
+          <div class="row"><span class="lang">C</span><span class="lvl mono">CORE</span></div>
+          <div class="bar"><span style="width:80%;"></span></div>
+        </div>
+        <div class="skill-card">
+          <div class="row"><span class="lang">C++</span><span class="lvl mono">CORE</span></div>
+          <div class="bar"><span style="width:80%;"></span></div>
+        </div>
+        <div class="skill-card">
+          <div class="row"><span class="lang">Java</span><span class="lvl mono">CORE</span></div>
+          <div class="bar"><span style="width:75%;"></span></div>
+        </div>
+        <div class="skill-card">
+          <div class="row"><span class="lang">Python</span><span class="lvl mono">CORE</span></div>
+          <div class="bar"><span style="width:75%;"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="focus">
+      <div class="section-head">
+        <p class="eyebrow">03 — Technical Focus</p>
+        <h2>What I'm digging into.</h2>
+      </div>
+      <div class="focus-list">
+        <div class="focus-item">
+          <span class="tag-num mono">A</span>
+          <h3>Operating Systems</h3>
+          <p>Studying process management, memory, and scheduling through coursework and hands-on labs.</p>
+        </div>
+        <div class="focus-item">
+          <span class="tag-num mono">B</span>
+          <h3>Virtual Machines</h3>
+          <p>Exploring how VMs abstract hardware and manage isolated execution environments.</p>
+        </div>
+        <div class="focus-item">
+          <span class="tag-num mono">C</span>
+          <h3>Lab Assignments</h3>
+          <p>Applying theory to practical, hands-on implementation work across core CS courses.</p>
+        </div>
+        <div class="focus-item">
+          <span class="tag-num mono">D</span>
+          <h3>Communication &amp; CV</h3>
+          <p>Actively building the skills and materials to present my work clearly to others.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-head">
+        <p class="eyebrow">04 — Projects</p>
+        <h2>Just getting started.</h2>
+      </div>
+      <div class="empty-state">
+        <p class="eyebrow">Status</p>
+        <h3>No projects listed yet — and that's fine.</h3>
+        <p>This portfolio is my first project. As I build things in OS, VMs, and beyond, they'll show up here.</p>
+        <span class="note">→ next: add project #1</span>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-head">
+        <p class="eyebrow">05 — Contact</p>
+      </div>
+      <div class="contact-box">
+        <h2>Let's connect.</h2>
+        <div class="btn-row">
+          <a class="btn" href="mailto:you@example.com">Email me →</a>
+          <a class="btn ghost" href="#">LinkedIn</a>
+          <a class="btn ghost" href="#">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="wrap">
+    <footer>
+      <span>© 2026 Zoya Ashraf</span>
+      <span>Built as my first project.</span>
+    </footer>
+  </div>
+</main>
+
+</body>
+</html>

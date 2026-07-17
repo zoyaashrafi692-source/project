@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ambient — Jamshedpur Environment Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F4EF;
+    --bg-panel: #FFFFFF;
+    --line: #E1DFD5;
+    --ink: #1B1D18;
+    --ink-soft: #62655B;
+    --ink-faint: #9A9C8E;
+    --sky: #2E6E78;
+    --sky-soft: #DCEBEA;
+    --sun: #E3A73E;
+    --sun-soft: #FBEDD3;
+    --rain: #4A72A8;
+    --good: #4C9A6A;
+    --warn: #D98A3D;
+    --bad: #C85B4E;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .display{ font-family:'Sora', sans-serif; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  a{ color:inherit; }
+  :focus-visible{ outline:2px solid var(--sky); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  .shell{
+    max-width:1280px;
+    margin:0 auto;
+    padding:32px 32px 60px;
+  }
+
+  /* ---------- Sky strip ---------- */
+
+  .sky-strip{
+    min-height:88px;
+    border-radius:16px;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(120deg, var(--sky-soft), #F0F6EE 60%, var(--sun-soft));
+    border:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    padding:16px 28px;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .sky-strip .loc h2{
+    font-size:19px;
+    font-weight:600;
+  }
+
+  .sky-strip .loc p{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+
+  .live-dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--good);
+    display:inline-block;
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  .live-dot.err{ background:var(--bad); animation:none; }
+
+  @keyframes pulse{
+    0%, 100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.35; transform:scale(0.7); }
+  }
+
+  .sky-strip .cond{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .cond-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    background:rgba(255,255,255,0.6);
+    border:1px solid rgba(27,29,24,0.1);
+    padding:7px 13px;
+    border-radius:20px;
+    color:var(--ink);
+  }
+
+  .clock{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- KPI row ---------- */
+
+  .kpi-row{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+    margin-bottom:16px;
+  }
+
+  .kpi{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+  }
+
+  .kpi .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+
+  .kpi .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  .kpi .icon{
+    width:30px; height:30px;
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--sky-soft);
+    color:var(--sky);
+  }
+
+  .kpi .value{
+    font-family:'Sora', sans-serif;
+    font-size:27px;
+    font-weight:700;
+    margin-top:12px;
+    letter-spacing:-0.01em;
+  }
+
+  .kpi .value small{
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink-faint);
+  }
+
+  .kpi .range{
+    margin-top:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- Main grid ---------- */
+
+  .main-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:14px;
+    align-items:start;
+  }
+
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 18px;
+    margin-bottom:14px;
+  }
+
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .panel-head h3{
+    font-family:'Sora', sans-serif;
+    font-size:15px;
+    font-weight:600;
+  }
+
+  .panel-head .sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:3px;
+  }
+
+  .unit-toggle{
+    display:flex;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:3px;
+  }
+  .unit-toggle button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    padding:6px 11px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .unit-toggle button.active{
+    background:var(--sky-soft);
+    color:var(--sky);
+  }
+
+  canvas{ display:block; width:100%; }
+  #tempChart{ height:220px; }
+
+  /* ---------- Hourly strip ---------- */
+
+  .hourly{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    margin-top:18px;
+  }
+
+  .hour{
+    flex:0 0 auto;
+    width:60px;
+    text-align:center;
+    padding:10px 4px;
+    border-radius:10px;
+  }
+
+  .hour.now{ background:var(--sky-soft); }
+
+  .hour .t{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-faint);
+  }
+
+  .hour .ic{ margin:8px 0; font-size:16px; }
+
+  .hour .v{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    font-weight:500;
+  }
+
+  /* ---------- Stations ---------- */
+
+  .station{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 8px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    border-radius:8px;
+    transition:background 0.15s ease;
+    background:none;
+    border-left:none; border-right:none; border-top:none;
+    width:100%;
+    text-align:left;
+    font-family:inherit;
+  }
+  .station:last-child{ border-bottom:none; }
+  .station:hover, .station.active{ background:var(--sky-soft); }
+
+  .station .name{ font-size:13.5px; font-weight:500; color:var(--ink); }
+  .station .sub{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .station .temp{ font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:600; color:var(--ink); }
+
+  /* ---------- AQI gauge ---------- */
+
+  .aqi-wrap{
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+
+  .aqi-label{
+    font-family:'Sora', sans-serif;
+    font-size:22px;
+    font-weight:700;
+  }
+
+  .aqi-cat{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:12px;
+    display:inline-block;
+    margin-top:6px;
+    color:#fff;
+  }
+
+  .wind-compass{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+  }
+
+  .wind-reading .val{
+    font-family:'Sora', sans-serif;
+    font-size:24px;
+    font-weight:700;
+  }
+  .wind-reading .lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:4px;
+  }
+
+  footer{
+    margin-top:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    text-align:center;
+  }
+
+  footer a{ color:var(--sky); border-bottom:1px solid rgba(46,110,120,0.3); }
+
+  @media (max-width:980px){
+    .kpi-row{ grid-template-columns:repeat(2, 1fr); }
+    .main-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:560px){
+    .kpi-row{ grid-template-columns:1fr; }
+    .shell{ padding:20px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="sky-strip">
+    <div class="loc">
+      <h2 class="display" id="locName">Jamshedpur Environment Station</h2>
+      <p id="lastUpdate"><span class="live-dot" id="liveDot"></span> Connecting to live weather…</p>
+    </div>
+    <div class="cond">
+      <span class="cond-badge" id="condBadge">— —</span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="top">
+        <span class="eyebrow">Temperature</span>
+        <span class="icon">🌡</span>
+      </div>
+      <p class="value" id="kpiTemp">--<small>°C</small></p>
+      <p class="range" id="kpiTempRange">H -- · L --</p>
+    </div>
+    <div class="kpi">
+      <div class="top">
+        <span class="eyebrow">Humidity</span>
+        <span class="icon">💧</span>
+      </div>
+      <p class="value" id="kpiHumidity">--<small>%</small></p>
+      <p class="range" id="kpiHumidityRange">Comfort: --</p>
+    </div>
+    <div class="kpi">
+      <div class="top">
+        <span class="eyebrow">Wind</span>
+        <span class="icon">🍃</span>
+      </div>
+      <p class="value" id="kpiWind">--<small>km/h</small></p>
+      <p class="range" id="kpiWindRange">Dir --</p>
+    </div>
+    <div class="kpi">
+      <div class="top">
+        <span class="eyebrow">UV Index</span>
+        <span class="icon">☀</span>
+      </div>
+      <p class="value" id="kpiUv">--</p>
+      <p class="range" id="kpiUvRange">--</p>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <div class="col-main">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Today's temperature</h3>
+            <p class="sub" id="chartSub">Live hourly forecast · Open-Meteo</p>
+          </div>
+          <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <button class="active" data-unit="c">°C</button>
+            <button data-unit="f">°F</button>
+          </div>
+        </div>
+        <canvas id="tempChart" width="880" height="220"></canvas>
+
+        <div class="hourly" id="hourlyStrip"></div>
+      </div>
+    </div>
+
+    <div class="col-side">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Air quality</h3>
+            <p class="sub">US AQI, live reading</p>
+          </div>
+        </div>
+        <div class="aqi-wrap">
+          <svg id="aqiGauge" width="86" height="86" viewBox="0 0 86 86">
+            <circle cx="43" cy="43" r="36" fill="none" stroke="#EEECE1" stroke-width="8"/>
+            <circle id="aqiArc" cx="43" cy="43" r="36" fill="none" stroke="var(--good)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 43 43)"/>
+          </svg>
+          <div>
+            <p class="aqi-label" id="aqiValue">--</p>
+            <span class="aqi-cat" id="aqiCat">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Wind direction</h3>
+            <p class="sub">Live compass reading</p>
+          </div>
+        </div>
+        <div class="wind-compass">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="32" fill="none" stroke="#EEECE1" stroke-width="1.5"/>
+            <text x="36" y="12" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9A9C8E">N</text>
+            <text x="36" y="66" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9A9C8E">S</text>
+            <text x="8" y="39" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9A9C8E">W</text>
+            <text x="64" y="39" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9A9C8E">E</text>
+            <g id="needle" transform="rotate(0 36 36)">
+              <line x1="36" y1="36" x2="36" y2="14" stroke="#2E6E78" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="36" cy="36" r="3.5" fill="#2E6E78"/>
+            </g>
+          </svg>
+          <div class="wind-reading">
+            <p class="val" id="windDeg">--°</p>
+            <p class="lbl" id="windDirLabel">--</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Nearby cities</h3>
+            <p class="sub">Live · click to switch</p>
+          </div>
+        </div>
+        <div id="stationList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Live data from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, a free weather &amp; air quality API — no key required. Refreshes every 5 minutes.</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Clock ---------------- */
+  function tickClock(){
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------------- Cities ---------------- */
+
+  var CITIES = [
+    { name: 'Jamshedpur', sub: 'Primary', lat: 22.8046, lon: 86.2029 },
+    { name: 'Ranchi', sub: 'Jharkhand', lat: 23.3441, lon: 85.3096 },
+    { name: 'Kolkata', sub: 'West Bengal', lat: 22.5726, lon: 88.3639 },
+    { name: 'Bhubaneswar', sub: 'Odisha', lat: 20.2961, lon: 85.8245 }
+  ];
+  var activeCity = 0;
+
+  var unit = 'c';
+
+  var state = {
+    tempC: null,
+    tempHighC: null,
+    tempLowC: null,
+    humidity: null,
+    wind: null,
+    windDeg: null,
+    uv: null,
+    aqi: null,
+    weatherCode: 0,
+    hourlyTimes: [],
+    hourlyTempsC: [],
+    lastUpdated: null
+  };
+
+  function cToF(c){ return c * 9/5 + 32; }
+  function fmtTemp(c){
+    if(c === null || c === undefined || isNaN(c)) return '--';
+    var v = unit === 'c' ? c : cToF(c);
+    return Math.round(v * 10) / 10;
+  }
+
+  function comfortLabel(h){
+    if(h < 30) return 'Dry';
+    if(h < 60) return 'Comfortable';
+    return 'Humid';
+  }
+  function uvLabel(u){
+    if(u <= 2) return 'Low';
+    if(u <= 5) return 'Moderate';
+    if(u <= 7) return 'High';
+    return 'Very High';
+  }
+  function aqiCategory(a){
+    if(a <= 50) return { label: 'Good', color: 'var(--good)' };
+    if(a <= 100) return { label: 'Moderate', color: 'var(--warn)' };
+    return { label: 'Unhealthy', color: 'var(--bad)' };
+  }
+  function windDirLabel(deg){
+    var dirs = ['N','NE','E','SE','S','SW','W','NW'];
+    return dirs[Math.round(deg / 45) % 8];
+  }
+  function weatherCodeInfo(code){
+    var map = {
+      0: ['Clear', '☀'], 1: ['Mainly Clear', '🌤'], 2: ['Partly Cloudy', '⛅'], 3: ['Overcast', '☁'],
+      45: ['Fog', '🌫'], 48: ['Fog', '🌫'],
+      51: ['Light Drizzle', '🌦'], 53: ['Drizzle', '🌦'], 55: ['Heavy Drizzle', '🌧'],
+      61: ['Light Rain', '🌦'], 63: ['Rain', '🌧'], 65: ['Heavy Rain', '🌧'],
+      80: ['Showers', '🌦'], 81: ['Showers', '🌧'], 82: ['Heavy Showers', '⛈'],
+      95: ['Thunderstorm', '⛈'], 96: ['Thunderstorm', '⛈'], 99: ['Thunderstorm', '⛈']
+    };
+    return map[code] || ['—', '🌡'];
+  }
+
+  /* ---------------- Render ---------------- */
+
+  function renderKpis(){
+    document.getElementById('kpiTemp').innerHTML = fmtTemp(state.tempC) + '<small>°' + unit.toUpperCase() + '</small>';
+    document.getElementById('kpiTempRange').textContent = 'H ' + fmtTemp(state.tempHighC) + '° · L ' + fmtTemp(state.tempLowC) + '°';
+
+    document.getElementById('kpiHumidity').innerHTML = (state.humidity !== null ? Math.round(state.humidity) : '--') + '<small>%</small>';
+    document.getElementById('kpiHumidityRange').textContent = state.humidity !== null ? 'Comfort: ' + comfortLabel(state.humidity) : '—';
+
+    document.getElementById('kpiWind').innerHTML = (state.wind !== null ? Math.round(state.wind) : '--') + '<small>km/h</small>';
+    document.getElementById('kpiWindRange').textContent = state.windDeg !== null ? 'Dir ' + windDirLabel(state.windDeg) : '—';
+
+    document.getElementById('kpiUv').textContent = state.uv !== null ? Math.round(state.uv) : '--';
+    document.getElementById('kpiUvRange').textContent = state.uv !== null ? uvLabel(state.uv) : '—';
+
+    var info = weatherCodeInfo(state.weatherCode);
+    document.getElementById('condBadge').textContent = info[1] + ' ' + info[0];
+
+    document.getElementById('locName').textContent = CITIES[activeCity].name + ' Environment Station';
+
+    var dot = document.getElementById('liveDot');
+    dot.className = 'live-dot';
+    document.getElementById('lastUpdate').innerHTML =
+      '<span class="live-dot" id="liveDot"></span> Live · updated ' + (state.lastUpdated ? state.lastUpdated.toLocaleTimeString() : '--');
+  }
+
+  function renderAqi(){
+    if(state.aqi === null){
+      document.getElementById('aqiValue').textContent = '--';
+      return;
+    }
+    var cat = aqiCategory(state.aqi);
+    document.getElementById('aqiValue').textContent = Math.round(state.aqi);
+    var catEl = document.getElementById('aqiCat');
+    catEl.textContent = cat.label;
+    catEl.style.background = cat.color;
+
+    var arc = document.getElementById('aqiArc');
+    var circumference = 226;
+    var pct = Math.min(1, state.aqi / 300);
+    arc.style.stroke = cat.color;
+    arc.setAttribute('stroke-dashoffset', circumference - (circumference * pct));
+  }
+
+  function renderWind(){
+    if(state.windDeg === null) return;
+    document.getElementById('needle').setAttribute('transform', 'rotate(' + state.windDeg + ' 36 36)');
+    document.getElementById('windDeg').textContent = Math.round(state.windDeg) + '°';
+    document.getElementById('windDirLabel').textContent = windDirLabel(state.windDeg) + ' · ' + Math.round(state.wind) + ' km/h';
+  }
+
+  var cityCache = {};
+
+  function renderStations(){
+    var wrap = document.getElementById('stationList');
+    wrap.innerHTML = '';
+    CITIES.forEach(function(c, i){
+      var cached = cityCache[i];
+      var btn = document.createElement('button');
+      btn.className = 'station' + (i === activeCity ? ' active' : '');
+      btn.innerHTML =
+        '<div><p class="name">' + c.name + '</p><p class="sub">' + c.sub + '</p></div>' +
+        '<span class="temp">' + (cached ? fmtTemp(cached.tempC) + '°' : '···') + '</span>';
+      btn.addEventListener('click', function(){
+        activeCity = i;
+        loadPrimaryCity(i);
+        renderStations();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderHourly(){
+    var wrap = document.getElementById('hourlyStrip');
+    wrap.innerHTML = '';
+    var nowHour = new Date().getHours();
+    var startIdx = state.hourlyTimes.findIndex(function(t){
+      return new Date(t).getHours() === nowHour;
+    });
+    if(startIdx < 0) startIdx = 0;
+
+    for(var i = 0; i < 8; i++){
+      var idx = startIdx + i;
+      if(idx >= state.hourlyTimes.length) break;
+      var d = new Date(state.hourlyTimes[idx]);
+      var label = i === 0 ? 'Now' : (d.getHours() % 12 || 12) + (d.getHours() >= 12 ? 'PM' : 'AM');
+      var div = document.createElement('div');
+      div.className = 'hour' + (i === 0 ? ' now' : '');
+      div.innerHTML =
+        '<p class="t">' + label + '</p>' +
+        '<p class="ic">' + weatherCodeInfo(state.weatherCode)[1] + '</p>' +
+        '<p class="v">' + fmtTemp(state.hourlyTempsC[idx]) + '°</p>';
+      wrap.appendChild(div);
+    }
+  }
+
+  /* ---------------- Chart ---------------- */
+
+  var canvas = document.getElementById('tempChart');
+  var ctx = canvas.getContext('2d');
+
+  function drawChart(){
+    var w = canvas.getBoundingClientRect().width;
+    var h = 220;
+    var ratio = window.devicePixelRatio || 1;
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var data = state.hourlyTempsC;
+    if(!data || data.length < 2) return;
+
+    var padding = { top: 14, right: 6, bottom: 6, left: 6 };
+    var plotW = w - padding.left - padding.right;
+    var plotH = h - padding.top - padding.bottom;
+    var maxV = Math.max.apply(null, data) + 2;
+    var minV = Math.min.apply(null, data) - 2;
+
+    ctx.strokeStyle = '#EEECE1';
+    ctx.lineWidth = 1;
+    for(var g = 0; g < 4; g++){
+      var gy = padding.top + (plotH / 3) * g;
+      ctx.beginPath();
+      ctx.moveTo(padding.left, gy);
+      ctx.lineTo(w - padding.right, gy);
+      ctx.stroke();
+    }
+
+    var pts = data.map(function(v, i){
+      var x = padding.left + (plotW * (i / (data.length - 1)));
+      var y = padding.top + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+      return [x, y];
+    });
+
+    ctx.beginPath();
+    pts.forEach(function(p, i){
+      if(i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.lineTo(pts[pts.length-1][0], padding.top + plotH);
+    ctx.lineTo(pts[0][0], padding.top + plotH);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, padding.top, 0, padding.top + plotH);
+    grad.addColorStop(0, 'rgba(46,110,120,0.16)');
+    grad.addColorStop(1, 'rgba(46,110,120,0)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach(function(p, i){
+      if(i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.strokeStyle = '#2E6E78';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // mark "now" point
+    var nowHour = new Date().getHours();
+    var nowIdx = state.hourlyTimes.findIndex(function(t){ return new Date(t).getHours() === nowHour; });
+    if(nowIdx >= 0 && pts[nowIdx]){
+      ctx.beginPath();
+      ctx.arc(pts[nowIdx][0], pts[nowIdx][1], 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#2E6E78';
+      ctx.fill();
+    }
+  }
+
+  window.addEventListener('resize', drawChart);
+
+  function renderAll(){
+    renderKpis();
+    renderAqi();
+    renderWind();
+    renderHourly();
+    drawChart();
+  }
+
+  /* ---------------- Live data ---------------- */
+
+  function forecastUrl(city){
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
+      '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code' +
+      '&hourly=temperature_2m,uv_index' +
+      '&daily=temperature_2m_max,temperature_2m_min' +
+      '&timezone=auto&forecast_days=1';
+  }
+
+  function airQualityUrl(city){
+    return 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + city.lat + '&longitude=' + city.lon +
+      '&current=us_aqi&timezone=auto';
+  }
+
+  function loadPrimaryCity(index){
+    var city = CITIES[index];
+    document.getElementById('locName').textContent = city.name + ' Environment Station';
+    document.getElementById('lastUpdate').innerHTML = '<span class="live-dot" id="liveDot"></span> Fetching live data for ' + city.name + '…';
+
+    Promise.all([
+      fetch(forecastUrl(city)).then(function(r){ if(!r.ok) throw new Error('weather ' + r.status); return r.json(); }),
+      fetch(airQualityUrl(city)).then(function(r){ if(!r.ok) throw new Error('air quality ' + r.status); return r.json(); })
+    ]).then(function(results){
+      var w = results[0], a = results[1];
+
+      state.tempC = w.current.temperature_2m;
+      state.humidity = w.current.relative_humidity_2m;
+      state.wind = w.current.wind_speed_10m;
+      state.windDeg = w.current.wind_direction_10m;
+      state.weatherCode = w.current.weather_code;
+      state.tempHighC = w.daily.temperature_2m_max[0];
+      state.tempLowC = w.daily.temperature_2m_min[0];
+      state.hourlyTimes = w.hourly.time;
+      state.hourlyTempsC = w.hourly.temperature_2m;
+
+      var nowHour = new Date().getHours();
+      var idx = w.hourly.time.findIndex(function(t){ return new Date(t).getHours() === nowHour; });
+      state.uv = idx >= 0 ? w.hourly.uv_index[idx] : w.hourly.uv_index[0];
+
+      state.aqi = a.current ? a.current.us_aqi : null;
+      state.lastUpdated = new Date();
+
+      cityCache[index] = { tempC: state.tempC };
+
+      renderAll();
+      renderStations();
+    }).catch(function(err){
+      document.getElementById('lastUpdate').innerHTML =
+        '<span class="live-dot err"></span> Couldn\'t reach live weather (' + err.message + ')';
+    });
+  }
+
+  function loadStationPreviews(){
+    CITIES.forEach(function(city, i){
+      if(i === activeCity) return;
+      fetch(forecastUrl(city))
+        .then(function(r){ return r.json(); })
+        .then(function(w){
+          cityCache[i] = { tempC: w.current.temperature_2m };
+          renderStations();
+        })
+        .catch(function(){ /* silent — preview only */ });
+    });
+  }
+
+  document.querySelectorAll('.unit-toggle button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.unit-toggle button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      unit = btn.dataset.unit;
+      renderAll();
+      renderStations();
+    });
+  });
+
+  loadPrimaryCity(activeCity);
+  loadStationPreviews();
+
+  setInterval(function(){
+    loadPrimaryCity(activeCity);
+    loadStationPreviews();
+  }, 300000); // refresh every 5 minutes — live weather doesn't change second to second
+
+})();
+</script>
+
+</body>
+</html>
